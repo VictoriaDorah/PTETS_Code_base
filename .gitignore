@@ -1,0 +1,31 @@
+#build
+build/
+out/
+*.bin
+*.elf
+*.hex
+*.map
+
+#temp
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE personal settings
+.idea/
+
+# Credentials
+secrets.h
+credentials.h
+.env
+.env.*
+
+# Compiled files
+*.o
+*.a
