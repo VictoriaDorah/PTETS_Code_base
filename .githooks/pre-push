@@ -1,0 +1,8 @@
+#!/bin/sh
+protected_branch='main'
+current_branch=$(git symbolic-ref HEAD | sed -e 's,.*/\(.*\),\1,')
+
+if [ "$current_branch" = "$protected_branch" ]; then
+  echo "Direct push to $protected_branch is blocked."
+  exit 1
+fi
