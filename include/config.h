@@ -17,6 +17,15 @@
 #define PWM_STEP_PERCENT 25
 #define PWM_NUM_STEPS (100 / PWM_STEP_PERCENT)   // 4 intervals -> 0/25/50/75/100%
 
+// Load relay configuration
+// 1 = relay wired NC (current PCB rev): coil energized = load DISCONNECTED,
+//     so drive LOW to connect heaters, HIGH to disconnect.
+//     WARNING: fails unsafe - if the ESP32 is off/booting/crashed the relay
+//     drops to NC and heaters are connected; only the MOSFET gate pulldowns
+//     keep them off. Bodge to NO before unattended use.
+// 0 = relay wired NO (intended): HIGH connects heaters.
+#define RELAY_ACTIVE_LOW 1
+
 // ADC configuration
 #define ADC_RESOLUTION_BITS 12
 #define ADC_MAX_VALUE 4095
