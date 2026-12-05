@@ -9,6 +9,9 @@ bool initializeTempSensor();
 // (outC is left untouched).
 bool readAmbientTemp(float* outC);
 
+// I2C address the sensor was found at, or 0 if not found.
+unsigned char tempSensorAddress();
+
 // True when the sensor's ALERT output is asserted (active-low, open-drain).
 // Limits are not programmed yet, so this stays idle until the thermal
 // cutaway work configures them.
