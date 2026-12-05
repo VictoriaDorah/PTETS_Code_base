@@ -29,6 +29,8 @@
 // Ambient temperature sensor (MCP9808 on I2C)
 #define I2C_CLOCK_HZ 100000
 #define TEMP_READ_PERIOD_MS 500   // sensor converts every ~250 ms at 0.0625 C
+#define TEMP_RETRY_PERIOD_MS 5000 // re-probe the sensor this often if it's missing
+#define TEMP_MAX_READ_FAILS 3     // consecutive failed reads before re-probing
 
 // ADC configuration
 #define ADC_RESOLUTION_BITS 12

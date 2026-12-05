@@ -28,7 +28,9 @@ void setup() {
 
 void loop() {
   static uint32_t lastPrint    = 0;
-  static uint32_t lastTempRead = 0;
+  static uint32_t lastTempRead  = 0;
+  static uint32_t lastTempRetry = 0;
+  static uint8_t  tempFails     = 0;
 
   handleOTA();
 
@@ -44,8 +46,20 @@ void loop() {
   if (tempSensorOk && now - lastTempRead >= TEMP_READ_PERIOD_MS) {
     lastTempRead = now;
     float t;
-    if (readAmbientTemp(&t)) ambientC = t;
-    else ambientC = NAN;   // stale reading is worse than none
+    if (readAmbientTemp(&t)) {
+      ambientC = t;
+      tempFails = 0;
+    } else {
+      ambientC = NAN;   // stale reading is worse than none
+      if (++tempFails >= TEMP_MAX_READ_FAILS) {
+        Serial.println("TEMP: reads failing, re-probing sensor");
+        tempSensorOk = false;
+        tempFails = 0;
+      }
+    }
+  } else if (!tempSensorOk && now - lastTempRetry >= TEMP_RETRY_PERIOD_MS) {
+    lastTempRetry = now;
+    tempSensorOk = initializeTempSensor();
   }
 
   if (now - lastPrint >= PRINT_PERIOD_MS) {
