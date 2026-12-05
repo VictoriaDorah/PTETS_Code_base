@@ -26,6 +26,10 @@
 // 0 = relay wired NO (intended): HIGH connects heaters.
 #define RELAY_ACTIVE_LOW 1
 
+// Ambient temperature sensor (MCP9808 on I2C)
+#define I2C_CLOCK_HZ 100000
+#define TEMP_READ_PERIOD_MS 500   // sensor converts every ~250 ms at 0.0625 C
+
 // ADC configuration
 #define ADC_RESOLUTION_BITS 12
 #define ADC_MAX_VALUE 4095
