@@ -3,6 +3,8 @@
 #include "include/adc_input.h"
 #include "include/power_mapping.h"
 #include "include/pwm_control.h"
+#include "include/temp_sensor.h"
+#include "include/ota_update.h"
 
 // Pot -> ADC -> TDP -> per-heater power -> PWM duty (Table II.I-1)
 //   ADC 0 / 1024 / 2048 / 3071 / 4095
@@ -12,15 +14,23 @@
 static const uint32_t LOOP_PERIOD_MS  = 50;
 static const uint32_t PRINT_PERIOD_MS = 500;
 
+static bool  tempSensorOk = false;
+static float ambientC     = NAN;
+
 void setup() {
   Serial.begin(115200);
   initializePWM();   // first: relay + heaters forced off
   initializeADC();
+  tempSensorOk = initializeTempSensor();
+  initializeOTA();
   Serial.println("PTETS: TDP control up");
 }
 
 void loop() {
-  static uint32_t lastPrint = 0;
+  static uint32_t lastPrint    = 0;
+  static uint32_t lastTempRead = 0;
+
+  handleOTA();
 
   int   adc     = readPotentiometer();
   float tdp     = mapADCtoTDP(adc);
@@ -30,10 +40,19 @@ void loop() {
   setHeaterDuty(dutyPct);
 
   uint32_t now = millis();
+
+  if (tempSensorOk && now - lastTempRead >= TEMP_READ_PERIOD_MS) {
+    lastTempRead = now;
+    float t;
+    if (readAmbientTemp(&t)) ambientC = t;
+    else ambientC = NAN;   // stale reading is worse than none
+  }
+
   if (now - lastPrint >= PRINT_PERIOD_MS) {
     lastPrint = now;
-    Serial.printf("ADC=%4d  TDP=%5.1f W  Heater=%4.1f W  Duty=%3d%%\n",
-                  adc, tdp, heaterW, dutyPct);
+    Serial.printf("ADC=%4d  TDP=%5.1f W  Heater=%4.1f W  Duty=%3d%%  Ambient=%6.2f C%s\n",
+                  adc, tdp, heaterW, dutyPct, ambientC,
+                  tempAlertActive() ? "  [TEMP ALERT]" : "");
   }
 
   delay(LOOP_PERIOD_MS);

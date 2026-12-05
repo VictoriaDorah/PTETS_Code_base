@@ -30,6 +30,14 @@ static const uint8_t PWM_PINS[NUM_HEATERS] = {
 // Heater i -> phase i / 2  (PWM0+1 = phase 0, PWM2+3 = phase 1, ...)
 static uint32_t heaterPhase(int idx) { return idx / HEATERS_PER_PHASE; }
 
+#if RELAY_ACTIVE_LOW
+static const uint8_t RELAY_LOAD_ON  = LOW;
+static const uint8_t RELAY_LOAD_OFF = HIGH;
+#else
+static const uint8_t RELAY_LOAD_ON  = HIGH;
+static const uint8_t RELAY_LOAD_OFF = LOW;
+#endif
+
 static void writeChannel(int idx, uint32_t duty) {
     // 0% and 100% have no edges; pin hpoint to 0 to avoid a wrap glitch at full duty
     uint32_t hpoint = (duty == 0 || duty >= PWM_PERIOD_CNT) ? 0
@@ -39,9 +47,12 @@ static void writeChannel(int idx, uint32_t duty) {
 }
 
 void initializePWM() {
-    // Load relay off before anything touches the heaters
+    // Load relay off before anything touches the heaters.
+    // Latch the level before enabling the output so the pin never glitches
+    // to the "load on" state.
+    digitalWrite(PIN_OUT_LOAD_SW, RELAY_LOAD_OFF);
     pinMode(PIN_OUT_LOAD_SW, OUTPUT);
-    digitalWrite(PIN_OUT_LOAD_SW, LOW);
+    digitalWrite(PIN_OUT_LOAD_SW, RELAY_LOAD_OFF);
 
     ledc_timer_config_t t = {};
     t.speed_mode      = PWM_SPEED_MODE;
@@ -75,5 +86,5 @@ void setHeaterDuty(int dutyPercent) {
     }
 
     // Kill the load relay at 0% so heaters are hard-off, not just gated
-    digitalWrite(PIN_OUT_LOAD_SW, dutyPercent > 0 ? HIGH : LOW);
+    digitalWrite(PIN_OUT_LOAD_SW, dutyPercent > 0 ? RELAY_LOAD_ON : RELAY_LOAD_OFF);
 }
