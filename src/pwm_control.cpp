@@ -86,5 +86,5 @@ void setHeaterDuty(int dutyPercent) {
     }
 
     // Kill the load relay at 0% so heaters are hard-off, not just gated
-    digitalWrite(PIN_OUT_LOAD_SW, dutyPercent > 0 ? RELAY_LOAD_ON : RELAY_LOAD_OFF);
+    digitalWrite(PIN_OUT_LOAD_SW, HIGH);
 }
