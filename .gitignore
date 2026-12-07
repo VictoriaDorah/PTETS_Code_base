@@ -75,6 +75,7 @@ desktop.ini
 
 # Credentials
 secrets.h
+secrets_example.h
 credentials.h
 .env
 .env.*

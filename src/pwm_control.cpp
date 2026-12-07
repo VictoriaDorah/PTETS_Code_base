@@ -22,13 +22,13 @@ static const ledc_mode_t PWM_SPEED_MODE = LEDC_LOW_SPEED_MODE;
 #endif
 static const ledc_timer_t PWM_TIMER = LEDC_TIMER_0;
 
-static const uint8_t PWM_PINS[NUM_HEATERS] = {
+static const uint8_t PWM_PINS[NUM_HEATERS] = { // assigning pins to 
     PIN_OUT_PWM0, PIN_OUT_PWM1, PIN_OUT_PWM2, PIN_OUT_PWM3,
     PIN_OUT_PWM4, PIN_OUT_PWM5, PIN_OUT_PWM6, PIN_OUT_PWM7
 };
 
 // Heater i -> phase i / 2  (PWM0+1 = phase 0, PWM2+3 = phase 1, ...)
-static uint32_t heaterPhase(int idx) { return idx / HEATERS_PER_PHASE; }
+static uint32_t heaterPhase(int idx) { return idx / HEATERS_PER_PHASE; } 
 
 #if RELAY_ACTIVE_LOW
 static const uint8_t RELAY_LOAD_ON  = LOW;
