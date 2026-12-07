@@ -38,8 +38,8 @@
 // ============================
 // I2C (LCD and TEMP Sense)
 // ============================
-#define PIN_I2C_SDA GPIO(21)
-#define PIN_I2C_SCL GPIO(22)
+#define PIN_I2C_SDA GPIO(22) // swap with SCL = 22
+#define PIN_I2C_SCL GPIO(21) // 21
 
 #define I2C_ADDR_TEMPSENSE 0x18 //Standard 7-bit I^2C adress
 #define I2C_ADDR_LCD 0x27 //Standard 7-bit I^2C adress
